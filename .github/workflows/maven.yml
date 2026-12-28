@@ -37,21 +37,18 @@ jobs:
       with:
         name: "UniversalPluginUpdater-Bukkit.jar"
         path: target/UniversalPluginUpdater-Bukkit.jar
-
-    - name: Upload a Build Artifact - Bukkit (Compatible)
-      uses: actions/upload-artifact@v4.6.0
-      with:
-        name: "UniversalPluginUpdater-Bukkit-compatible.jar"
-        path: target/UniversalPluginUpdater-Bukkit-compatible.jar
+        archive: false
 
     - name: Upload a Build Artifact - BungeeCord
       uses: actions/upload-artifact@v4.6.0
       with:
         name: "UniversalPluginUpdater-Bungee.jar"
         path: target/UniversalPluginUpdater-Bungee.jar
+        archive: false
 
     - name: Upload a Build Artifact - Velocity
       uses: actions/upload-artifact@v4.6.0
       with:
         name: "UniversalPluginUpdater-Velocity.jar"
         path: target/UniversalPluginUpdater-Velocity.jar
+        archive: false
