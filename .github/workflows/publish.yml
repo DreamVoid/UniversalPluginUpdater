@@ -31,7 +31,7 @@ jobs:
       run: |
         mkdir -p release-assets
         TAG="${GITHUB_REF_NAME}"
-        gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' | grep -E 'UniversalPluginUpdater-(Bukkit|Bukkit-compatible|Bungee|Velocity)\.jar' | while read filename; do
+        gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' | grep -E 'UniversalPluginUpdater-(Bukkit|Bungee|Velocity)\.jar' | while read filename; do
           echo "正在下载 $filename"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p "$filename" -D release-assets
         done
@@ -71,9 +71,7 @@ jobs:
         channel: ${{ steps.set_type.outputs.release_type }}
         changelog: ${{ github.event.release.body }}
         loaders: '["bukkit","folia","paper","purpur","spigot"]'
-        files: |-
-          release-assets/UniversalPluginUpdater-Bukkit.jar
-          release-assets/UniversalPluginUpdater-Bukkit-compatible.jar
+        files: release-assets/UniversalPluginUpdater-Bukkit.jar
         game-versions: ${{ steps.mc_versions.outputs.game_versions }}
         primary-file: 'UniversalPluginUpdater-Bukkit.jar'
         
