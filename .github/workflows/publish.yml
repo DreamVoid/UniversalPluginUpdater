@@ -155,7 +155,7 @@ jobs:
       uses: milkdrinkers/Hangar-Publish@v2
       with:
         api_token: ${{ secrets.HANGAR_TOKEN }}
-        slug: MyNetworkPlugin
+        slug: UniversalPluginUpdater
         version: ${{ steps.variables.outputs.version }}
         channel: ${{ steps.set_type.outputs.release_type }}
         description: ${{ github.event.release.body }}
