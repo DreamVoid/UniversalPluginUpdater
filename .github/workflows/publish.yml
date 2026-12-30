@@ -9,6 +9,7 @@ on:
 
 jobs:
   modrinth-publish:
+    name: Publish to Modrinth
     runs-on: ubuntu-latest
 
     steps:
@@ -105,3 +106,77 @@ jobs:
 
     - name: Clean up
       run: rm -rf release-assets version.json mc_versions.json filtered_mc_versions.json
+  
+  hangar-publish:
+    name: Publish to Hangar
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4.2.2
+    - name: Set up JDK 25
+      uses: actions/setup-java@v4.7.0
+      with:
+        java-version: '25'
+        distribution: 'zulu'
+
+    - name: Set variable
+      id: variables
+      run: |
+        echo "version=$(mvn org.apache.maven.plugins:maven-help-plugin:3.1.0:evaluate -Dexpression=project.version -q -DforceStdout)" >> "$GITHUB_OUTPUT"
+        echo "version_code=$(mvn org.apache.maven.plugins:maven-help-plugin:3.1.0:evaluate -Dexpression=versionCode -q -DforceStdout)" >> "$GITHUB_OUTPUT"
+
+    - name: Download release assets
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        mkdir -p release-assets
+        TAG="${GITHUB_REF_NAME}"
+        gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' | grep -E 'UniversalPluginUpdater-(Bukkit|Bungee|Velocity)\.jar' | while read filename; do
+          echo "正在下载 $filename"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p "$filename" -D release-assets
+        done
+        echo "附件下载完成"
+        ls -lh release-assets/
+
+    - name: Set release type
+      id: set_type
+      run: |
+        gh_title="${{ github.event.release.name }}"
+        lower_title="$(echo "$gh_title" | tr '[:upper:]' '[:lower:]')"
+        if echo "$lower_title" | grep -q "pre"; then
+          echo "release_type=PreRelease" >> $GITHUB_OUTPUT
+        elif echo "$lower_title" | grep -q "rc"; then
+          echo "release_type=Candidate" >> $GITHUB_OUTPUT
+        else
+          echo "release_type=Release" >> $GITHUB_OUTPUT
+        fi
+
+    - name: Upload to Hangar
+      uses: milkdrinkers/Hangar-Publish@v2
+      with:
+        api_token: ${{ secrets.HANGAR_TOKEN }}
+        slug: MyNetworkPlugin
+        version: ${{ steps.variables.outputs.version }}
+        channel: ${{ steps.set_type.outputs.release_type }}
+        description: ${{ github.event.release.body }}
+        files: |
+          [
+            {
+              "path": "release-assets/UniversalPluginUpdater-Bukkit.jar",
+              "platforms": ["PAPER"]
+            },
+            {
+              "path": "release-assets/UniversalPluginUpdater-Velocity.jar", 
+              "platforms": ["VELOCITY"]
+            },
+            {
+              "path": "release-assets/UniversalPluginUpdater-Bungee.jar",
+              "platforms": ["WATERFALL"] 
+            }
+          ]
+        platform_dependencies: |
+          {
+            "PAPER": [">=1.8"],
+            "VELOCITY": [">=1.11"], 
+            "WATERFALL": [">=1.0"]
+          }
